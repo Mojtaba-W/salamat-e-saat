@@ -2,7 +2,7 @@
   "name": "ساعتِ سلامتی — همراه هوشمند دارو و پیاده‌روی",
   "short_name": "ساعت سلامتی",
   "description": "اپلیکیشن ساده و فارسی برای یادآوری دارو با ویس خودمانی، پیاده‌روی روزانه و گزارش خانواده",
-  "start_url": "./salamat-e-saat.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f8f7",
   "theme_color": "#0f766e",
