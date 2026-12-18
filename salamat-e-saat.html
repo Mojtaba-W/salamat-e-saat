@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>ساعتِ سلامتی — همراه هوشمند دارو و پیاده‌روی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f8f7;
+      --card: #ffffff;
+      --text: #102a27;
+      --muted: #4b6561;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #e6f4f1;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --border: #d3e3df;
+      --shadow: 0 8px 24px rgba(16, 42, 39, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 19px;
+    }
+
+    .app-container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .greeting { margin: 6px 0 0; font-size: 20px; opacity: 0.95; }
+
+    .clock-box {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 170px;
+    }
+
+    .clock-time { font-size: 28px; font-weight: 800; letter-spacing: 1px; }
+    .clock-date { font-size: 15px; opacity: 0.95; }
+
+    .progress-wrap { margin-top: 16px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .progress-track { width: 100%; height: 16px; background: rgba(255, 255, 255, 0.22); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: #4ade80; border-radius: 999px; transition: width 0.35s ease; }
+
+    .alert-banner {
+      display: none;
+      background: var(--warn-soft);
+      border: 3px solid var(--warn);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .alert-banner.active { display: block; }
+    .alert-banner.urgent {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+    .alert-banner.urgent .alert-title { color: var(--danger); }
+    .alert-banner.urgent .alert-hint { border-color: var(--danger); }
+    .btn-whatsapp { background: #16a34a; color: #ffffff; }
+    .btn-telegram { background: #0284c7; color: #ffffff; }
+    .btn-call { background: #dc2626; color: #ffffff; }
+    .alert-title { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: var(--warn); }
+    .alert-desc { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
+    .alert-hint {
+      margin: 0 0 14px;
+      font-size: 18px;
+      background: #ffffff;
+      border: 2px dashed var(--warn);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+
+    .section-title { margin: 0 0 14px; font-size: 24px; font-weight: 800; color: var(--primary-dark); }
+    .med-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .med-card {
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: #fcfefd;
+    }
+
+    .med-card.due { border: 3px solid var(--warn); background: #fffbeb; }
+    .med-card.taken { border-color: #86efac; background: #f0fdf4; }
+
+    .med-top { display: flex; align-items: center; gap: 14px; }
+
+    .pill-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .med-info { flex: 1; }
+    .med-name { margin: 0; font-size: 23px; font-weight: 800; }
+    .med-meta { margin: 4px 0 0; font-size: 17px; color: var(--muted); font-weight: 600; }
+
+    .med-note {
+      margin: 8px 0 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #f1f6f5;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .voice-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 8px;
+      margin-left: 6px;
+    }
+
+    .badge-wait { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-due { background: var(--warn-soft); color: var(--warn); }
+    .badge-done { background: var(--success-soft); color: var(--success); }
+    .badge-late { background: var(--danger-soft); color: var(--danger); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+    button {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      cursor: pointer;
+      border: none;
+      border-radius: 16px;
+      font-weight: 700;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-big {
+      min-height: 54px;
+      padding: 11px 18px;
+      font-size: 19px;
+      flex: 1 1 170px;
+    }
+
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-voice { background: #6d28d9; color: #ffffff; }
+    .btn-record { background: #b91c1c; color: #ffffff; }
+    .btn-edit { background: #e0f2fe; color: #075985; border: 2px solid #7dd3fc; }
+    .btn-soft { background: #e6efed; color: var(--text); border: 2px solid var(--border); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 2px solid #fca5a5; }
+
+    .voice-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #f6f4fc;
+      border: 2px dashed #a78bfa;
+    }
+
+    .voice-status {
+      font-size: 16px;
+      font-weight: 700;
+      color: #5b21b6;
+      margin-bottom: 8px;
+    }
+
+    .walk-timer-display {
+      font-size: 38px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border-radius: 18px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .duration-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .duration-pill {
+      padding: 8px 14px;
+      font-size: 17px;
+      border-radius: 12px;
+      background: #eef5f3;
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .duration-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 17px; font-weight: 700; }
+
+    input, select, textarea {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      font-size: 18px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+
+    .family-box {
+      background: #f8fbfa;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .late-list { margin: 10px 0 14px; padding-right: 20px; }
+    .late-item { color: var(--danger); font-weight: 700; margin-bottom: 6px; }
+
+    /* مودال ویرایش دارو */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 42, 39, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: var(--radius);
+      border: 3px solid var(--primary);
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #102a27;
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1100;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- هدر و وضعیت روزانه -->
+    <section class="card header-card">
+      <div class="header-top">
+        <div>
+          <h1 class="brand-title">ساعتِ سلامتی</h1>
+          <p class="greeting" id="greetingText">سلام! خوش آمدید</p>
+        </div>
+        <div class="clock-box">
+          <div class="clock-time" id="liveClock">--:--</div>
+          <div class="clock-date" id="liveDate">در حال بارگذاری...</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>پیشرفت امروز (داروها و پیاده‌روی)</span>
+          <span id="progressText">۰٪</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- بنر هشدار خودکار لحظه‌ای -->
+    <section class="alert-banner" id="activeAlertBanner" aria-live="assertive">
+      <h2 class="alert-title" id="alertTitle">یادآور فعال</h2>
+      <p class="alert-desc" id="alertDesc"></p>
+      <p class="alert-hint" id="alertHint" style="display: none;"></p>
+      <div class="btn-row">
+        <button class="btn-big btn-success" id="alertConfirmBtn">خوردم / انجام شد</button>
+        <button class="btn-big btn-voice" id="alertVoiceBtn" style="display: none;">پخش ویس ضبط‌شده</button>
+        <button class="btn-big btn-soft" id="alertSnoozeBtn">۱۰ دقیقه دیگر یادآوری کن</button>
+        <button class="btn-big btn-primary" id="alertSoundBtn">پخش دوباره زنگ</button>
+      </div>
+      <div class="btn-row" id="alertEscalateRow" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 2px dashed rgba(185, 28, 28, 0.35);">
+        <button type="button" class="btn-big btn-call" id="alertCallFamilyBtn">تماس با همراه</button>
+        <button type="button" class="btn-big btn-whatsapp" id="alertWhatsappBtn">هشدار در واتساپ</button>
+        <button type="button" class="btn-big btn-telegram" id="alertTelegramBtn">هشدار در تلگرام</button>
+        <button type="button" class="btn-big btn-soft" id="alertSmsBtn">ارسال پیامک (SMS)</button>
+      </div>
+    </section>
+
+    <!-- لیست داروهای امروز -->
+    <section class="card">
+      <h2 class="section-title">داروهای امروز</h2>
+      <div class="med-list" id="medList"></div>
+    </section>
+
+    <!-- تایمر پیاده‌روی روزانه -->
+    <section class="card">
+      <h2 class="section-title">پیاده‌روی روزانه</h2>
+      <div class="duration-pills" id="durationPills">
+        <button type="button" class="duration-pill" data-min="10">۱۰ دقیقه</button>
+        <button type="button" class="duration-pill active" data-min="15">۱۵ دقیقه</button>
+        <button type="button" class="duration-pill" data-min="20">۲۰ دقیقه</button>
+        <button type="button" class="duration-pill" data-min="30">۳۰ دقیقه</button>
+      </div>
+      <div class="walk-timer-display" id="walkDisplay">۱۵:۰۰</div>
+      <div id="walkStatusText" style="text-align: center; font-weight: 700; margin-bottom: 10px; color: var(--muted);">
+        هنوز پیاده‌روی امروز ثبت نشده است.
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-big btn-primary" id="walkStartBtn">شروع پیاده‌روی</button>
+        <button type="button" class="btn-big btn-soft" id="walkPauseBtn">مکث</button>
+        <button type="button" class="btn-big btn-success" id="walkCompleteBtn">ثبت انجام پیاده‌روی</button>
+        <button type="button" class="btn-big btn-soft" id="walkSoundBtn">زنگ یادآور پیاده‌روی</button>
+      </div>
+    </section>
+
+    <!-- افزودن داروی جدید با ویس و توضیح به زبان خودمانی -->
+    <section class="card">
+      <h2 class="section-title">افزودن دارو (با ویس و توضیح خودمانی)</h2>
+      <form id="addMedForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="medNameInput">نام دارو یا برچسب ساده</label>
+            <input type="text" id="medNameInput" placeholder="مثلاً: قرص آبی فشار" required />
+          </div>
+          <div class="field">
+            <label for="medTimeInput">ساعت مصرف</label>
+            <input type="time" id="medTimeInput" value="09:00" required />
+          </div>
+          <div class="field">
+            <label for="medCountInput">تعداد / مقدار</label>
+            <select id="medCountInput">
+              <option value="۱ عدد">۱ عدد</option>
+              <option value="نصف عدد">نصف عدد</option>
+              <option value="۲ عدد">۲ عدد</option>
+              <option value="۱ قاشق غذاخوری">۱ قاشق غذاخوری</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="medMealInput">زمان نسبت به غذا</label>
+            <select id="medMealInput">
+              <option value="بعد از غذا">بعد از غذا</option>
+              <option value="قبل از غذا">قبل از غذا</option>
+              <option value="همراه غذا">همراه غذا</option>
+              <option value="بدون محدودیت غذا">بدون محدودیت غذا</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="medColorInput">رنگ نشانگر دارو</label>
+            <select id="medColorInput">
+              <option value="#dbeafe">آبی ملایم</option>
+              <option value="#fef3c7">زرد ملایم</option>
+              <option value="#dcfce7">سبز ملایم</option>
+              <option value="#fce7f3">صورتی ملایم</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="medNoteInput">توضیح خودمانی (محل نگهداری، رنگ، شکل یا لهجه محلی)</label>
+            <input type="text" id="medNoteInput" placeholder="مثلاً: اونی که سمت راست یخچاله، گرد و آبی‌رنگه" />
+          </div>
+        </div>
+
+        <div class="voice-box">
+          <div class="voice-status" id="voiceRecordStatus">ویس اختصاصی برای این دارو ضبط نشده است.</div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button type="button" class="btn-big btn-record" id="recordVoiceBtn">ضبط ویس با میکروفون</button>
+            <button type="button" class="btn-big btn-soft" id="stopVoiceBtn" disabled>توقف ضبط</button>
+            <button type="button" class="btn-big btn-voice" id="previewVoiceBtn" disabled>شنیدن ویس ضبط‌شده</button>
+            <button type="button" class="btn-big btn-soft" id="clearVoiceBtn" disabled>حذف ویس</button>
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label for="voiceFileInput">یا انتخاب فایل صوتی آماده از گوشی/کامپیوتر</label>
+            <input type="file" id="voiceFileInput" accept="audio/*" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-big btn-primary">ذخیره دارو در لیست</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- گزارش و نظارت خانواده -->
+    <section class="card">
+      <h2 class="section-title">گزارش وضعیت و خانواده</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="elderNameInput">نام سالمند</label>
+          <input type="text" id="elderNameInput" placeholder="مثلاً: حاج‌آقا رضایی" />
+        </div>
+        <div class="field">
+          <label for="familyContactInput">نام همراه خانواده</label>
+          <input type="text" id="familyContactInput" placeholder="مثلاً: سارا (فرزند)" />
+        </div>
+        <div class="field">
+          <label for="familyPhoneInput">شماره موبایل همراه (برای تماس، پیامک و واتساپ)</label>
+          <input type="tel" id="familyPhoneInput" placeholder="مثلاً: 09123456789" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-big btn-primary" id="saveProfileBtn">ذخیره مشخصات</button>
+        <button type="button" class="btn-big btn-soft" id="copyReportBtn">کپی متن گزارش برای خانواده</button>
+        <button type="button" class="btn-big btn-danger-soft" id="resetDataBtn">پاک کردن داده‌های آزمایشی</button>
+      </div>
+
+      <div class="family-box">
+        <div style="font-weight: 800; font-size: 19px; margin-bottom: 6px;">
+          پایش تأخیر مصرف دارو (بیش از ۳۰ دقیقه از ساعت مقرر):
+        </div>
+        <ul class="late-list" id="lateAlertsList"></ul>
+        <label for="familyReportText">متن آماده ارسال در پیامک، واتساپ یا تلگرام:</label>
+        <textarea id="familyReportText" readonly></textarea>
+        <div class="btn-row" style="margin-top: 12px;">
+          <button type="button" class="btn-big btn-call" id="familyCallBtn">تماس مستقیم با همراه</button>
+          <button type="button" class="btn-big btn-whatsapp" id="familyWhatsappBtn">ارسال در واتساپ</button>
+          <button type="button" class="btn-big btn-telegram" id="familyTelegramBtn">ارسال در تلگرام</button>
+          <button type="button" class="btn-big btn-soft" id="familySmsBtn">ارسال پیامک (SMS)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- مودال ویرایش داروهای از پیش موجود -->
+  <div class="modal-backdrop" id="editMedModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="section-title" id="editModalTitle" style="margin: 0;">ویرایش دارو، توضیح و ویس</h2>
+        <button type="button" class="btn-soft" id="closeEditModalBtn" style="padding: 8px 16px; font-size: 18px;">بستن</button>
+      </div>
+
+      <form id="editMedForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="editMedNameInput">نام دارو یا برچسب ساده</label>
+            <input type="text" id="editMedNameInput" required />
+          </div>
+          <div class="field">
+            <label for="editMedTimeInput">ساعت مصرف</label>
+            <input type="time" id="editMedTimeInput" required />
+          </div>
+          <div class="field">
+            <label for="editMedCountInput">تعداد / مقدار</label>
+            <select id="editMedCountInput">
+              <option value="۱ عدد">۱ عدد</option>
+              <option value="نصف عدد">نصف عدد</option>
+              <option value="۲ عدد">۲ عدد</option>
+              <option value="۱ قاشق غذاخوری">۱ قاشق غذاخوری</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editMedMealInput">زمان نسبت به غذا</label>
+            <select id="editMedMealInput">
+              <option value="بعد از غذا">بعد از غذا</option>
+              <option value="قبل از غذا">قبل از غذا</option>
+              <option value="همراه غذا">همراه غذا</option>
+              <option value="بدون محدودیت غذا">بدون محدودیت غذا</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editMedColorInput">رنگ نشانگر دارو</label>
+            <select id="editMedColorInput">
+              <option value="#dbeafe">آبی ملایم</option>
+              <option value="#fef3c7">زرد ملایم</option>
+              <option value="#dcfce7">سبز ملایم</option>
+              <option value="#fce7f3">صورتی ملایم</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="editMedNoteInput">توضیح خودمانی (محل نگهداری، رنگ، شکل یا لهجه محلی)</label>
+            <input type="text" id="editMedNoteInput" placeholder="مثلاً: اونی که سمت راست یخچاله، گرد و آبی‌رنگه" />
+          </div>
+        </div>
+
+        <div class="voice-box">
+          <div class="voice-status" id="editVoiceRecordStatus">وضعیت ویس این دارو</div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button type="button" class="btn-big btn-record" id="editRecordVoiceBtn">ضبط ویس جدید</button>
+            <button type="button" class="btn-big btn-soft" id="editStopVoiceBtn" disabled>توقف ضبط</button>
+            <button type="button" class="btn-big btn-voice" id="editPreviewVoiceBtn" disabled>شنیدن ویس</button>
+            <button type="button" class="btn-big btn-soft" id="editClearVoiceBtn" disabled>حذف ویس</button>
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label for="editVoiceFileInput">یا انتخاب فایل صوتی جدید از گوشی/کامپیوتر</label>
+            <input type="file" id="editVoiceFileInput" accept="audio/*" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-big btn-success">ذخیره تغییرات</button>
+          <button type="button" class="btn-big btn-danger-soft" id="deleteMedBtn">حذف کامل این دارو</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const STORAGE_KEY = 'salamat_e_saat_v2';
+
+    const defaultMeds = [
+      {
+        id: 'med-1',
+        name: 'قرص فشار خون',
+        time: '08:30',
+        count: '۱ عدد',
+        meal: 'بعد از غذا',
+        color: '#dbeafe',
+        note: 'در جعبه آبی سمت راست یخچال است',
+        voiceDataUrl: null,
+        taken: false,
+        takenAt: null,
+        snoozeUntilMinutes: null,
+        lastAlertDateKey: null
+      },
+      {
+        id: 'med-2',
+        name: 'قرص قند یا ویتامین',
+        time: '13:00',
+        count: '۱ عدد',
+        meal: 'همراه غذا',
+        color: '#fef3c7',
+        note: 'کنار لیوان آب روی میز غذا',
+        voiceDataUrl: null,
+        taken: false,
+        takenAt: null,
+        snoozeUntilMinutes: null,
+        lastAlertDateKey: null
+      }
+    ];
+
+    const defaultState = {
+      dateKey: getTodayKey(),
+      elderName: 'عزیز من',
+      familyContact: '',
+      familyPhone: '',
+      meds: defaultMeds,
+      walk: {
+        targetMinutes: 15,
+        remainingSeconds: 15 * 60,
+        elapsedSeconds: 0,
+        running: false,
+        completed: false,
+        completedAt: null
+      }
+    };
+
+    let state = loadState();
+    let audioCtx = null;
+    let currentAlertMedId = null;
+    let currentAudioPlayer = null;
+
+    // وضعیت ضبط ویس برای فرم افزودن دارو
+    let draftVoiceDataUrl = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    // وضعیت مودال ویرایش دارو
+    let editingMedId = null;
+    let editVoiceDataUrl = null;
+    let editMediaRecorder = null;
+    let editRecordedChunks = [];
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function toPersianDigits(str) {
+      const map = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(str).replace(/\d/g, d => map[Number(d)]);
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      box.textContent = message;
+      box.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => box.classList.remove('show'), 2800);
+    }
+
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('حافظه مرورگر برای ذخیره ویس پر شد؛ ویس کوتاه‌تری ثبت کنید');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredCloneSafe(defaultState);
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredCloneSafe(defaultState),
+          ...parsed,
+          walk: { ...structuredCloneSafe(defaultState.walk), ...(parsed.walk || {}) }
+        };
+        if (!Array.isArray(merged.meds) || merged.meds.length === 0) {
+          merged.meds = structuredCloneSafe(defaultMeds);
+        }
+        const today = getTodayKey();
+        if (merged.dateKey !== today) {
+          merged.dateKey = today;
+          merged.meds = merged.meds.map(m => ({
+            ...m,
+            taken: false,
+            takenAt: null,
+            snoozeUntilMinutes: null,
+            lastAlertDateKey: null
+          }));
+          merged.walk.running = false;
+          merged.walk.completed = false;
+          merged.walk.completedAt = null;
+          merged.walk.elapsedSeconds = 0;
+          merged.walk.remainingSeconds = (merged.walk.targetMinutes || 15) * 60;
+        }
+        return merged;
+      } catch (e) {
+        return structuredCloneSafe(defaultState);
+      }
+    }
+
+    function playChimePattern(kind = 'med') {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = kind === 'walk'
+          ? [523.25, 659.25, 783.99, 659.25]
+          : [587.33, 783.99, 587.33, 880.0];
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.24);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.24 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.24 + 0.21);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.24);
+          osc.stop(now + idx * 0.24 + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function playVoiceDataUrl(dataUrl, fallbackMsg = 'ویسی برای این دارو ثبت نشده است') {
+      if (!dataUrl) {
+        showToast(fallbackMsg);
+        return;
+      }
+      try {
+        if (currentAudioPlayer) {
+          currentAudioPlayer.pause();
+          currentAudioPlayer.currentTime = 0;
+        }
+        const audio = new Audio(dataUrl);
+        currentAudioPlayer = audio;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            showToast('برای پخش ویس روی دکمه «پخش ویس ضبط‌شده» ضربه بزنید');
+          });
+        }
+      } catch (e) {
+        showToast('امکان پخش ویس در این مرورگر فراهم نشد');
+      }
+    }
+
+    function parseTimeToMinutes(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return null;
+      const [h, m] = timeStr.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function getNowMinutes() {
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function formatNowHHMM() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function checkScheduledAlerts() {
+      const nowMins = getNowMinutes();
+      const todayKey = getTodayKey();
+
+      for (const med of state.meds) {
+        if (med.taken) continue;
+        const targetMins = parseTimeToMinutes(med.time);
+        if (targetMins === null) continue;
+
+        const snoozeActive = typeof med.snoozeUntilMinutes === 'number';
+        const isDue = snoozeActive
+          ? nowMins >= med.snoozeUntilMinutes
+          : nowMins >= targetMins && nowMins <= targetMins + 180;
+
+        const alertKey = `${todayKey}-${snoozeActive ? med.snoozeUntilMinutes : targetMins}`;
+        if (isDue && med.lastAlertDateKey !== alertKey) {
+          med.lastAlertDateKey = alertKey;
+          saveState();
+          triggerMedAlert(med.id, true);
+          break;
+        }
+      }
+    }
+
+    function normalizePhoneForTel(phone) {
+      if (!phone) return '';
+      const en = String(phone).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+      return en.replace(/[^\d+]/g, '');
+    }
+
+    function normalizePhoneForWhatsapp(phone) {
+      let cleaned = normalizePhoneForTel(phone).replace(/^\+/, '');
+      if (cleaned.startsWith('00')) cleaned = cleaned.slice(2);
+      if (cleaned.startsWith('0') && cleaned.length === 11) {
+        cleaned = '98' + cleaned.slice(1);
+      }
+      return cleaned;
+    }
+
+    function getEscalationMessage(specificMed = null) {
+      const elder = state.elderName || 'عزیز شما';
+      if (specificMed) {
+        return `هشدار تأخیر «ساعتِ سلامتی» برای ${elder}: بیش از ۳۰ دقیقه از ساعت مقرر داروی «${specificMed.name}» (${toPersianDigits(specificMed.time)}) گذشته و هنوز ثبت مصرف نشده است. لطفاً جویای حال ایشان شوید.`;
+      }
+      const textarea = document.getElementById('familyReportText');
+      return textarea ? textarea.value : `گزارش وضعیت «ساعتِ سلامتی» برای ${elder}`;
+    }
+
+    function triggerFamilyAction(channel, specificMed = null) {
+      const phoneTel = normalizePhoneForTel(state.familyPhone);
+      const phoneWa = normalizePhoneForWhatsapp(state.familyPhone);
+      const message = getEscalationMessage(specificMed);
+      const encodedMsg = encodeURIComponent(message);
+
+      if (channel === 'call') {
+        if (!phoneTel) {
+          showToast('ابتدا شماره موبایل همراه را در بخش «گزارش وضعیت و خانواده» وارد و ذخیره کنید');
+          return;
+        }
+        window.location.href = `tel:${phoneTel}`;
+        return;
+      }
+
+      if (channel === 'sms') {
+        const smsUrl = phoneTel ? `sms:${phoneTel}?body=${encodedMsg}` : `sms:?body=${encodedMsg}`;
+        window.location.href = smsUrl;
+        return;
+      }
+
+      if (channel === 'whatsapp') {
+        const waUrl = phoneWa
+          ? `https://wa.me/${phoneWa}?text=${encodedMsg}`
+          : `https://wa.me/?text=${encodedMsg}`;
+        window.open(waUrl, '_blank');
+        return;
+      }
+
+      if (channel === 'telegram') {
+        const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodedMsg}`;
+        window.open(tgUrl, '_blank');
+      }
+    }
+
+    function triggerMedAlert(medId, withSound = true) {
+      const med = state.meds.find(m => m.id === medId);
+      if (!med) return;
+      currentAlertMedId = med.id;
+
+      const targetMins = parseTimeToMinutes(med.time);
+      const isLate30 = !med.taken && targetMins !== null && (getNowMinutes() - targetMins > 30);
+
+      const banner = document.getElementById('activeAlertBanner');
+      banner.classList.toggle('urgent', isLate30);
+      document.getElementById('alertTitle').textContent = isLate30
+        ? `هشدار تأخیر بالای ۳۰ دقیقه: ${med.name}`
+        : `یادآور دارو: ${med.name}`;
+      document.getElementById('alertDesc').textContent = isLate30
+        ? `ساعت مقرر ${toPersianDigits(med.time)} گذشته است — مقدار: ${med.count} (${med.meal}). می‌توانید هم‌زمان به همراه اطلاع دهید.`
+        : `ساعت مقرر ${toPersianDigits(med.time)} — مقدار: ${med.count} (${med.meal})`;
+
+      const hintEl = document.getElementById('alertHint');
+      if (med.note && med.note.trim()) {
+        hintEl.textContent = `توضیح خودمانی: ${med.note.trim()}`;
+        hintEl.style.display = 'block';
+      } else {
+        hintEl.style.display = 'none';
+      }
+
+      const voiceBtn = document.getElementById('alertVoiceBtn');
+      voiceBtn.style.display = med.voiceDataUrl ? 'inline-block' : 'none';
+
+      const escalateRow = document.getElementById('alertEscalateRow');
+      escalateRow.style.display = isLate30 ? 'flex' : 'none';
+
+      banner.classList.add('active');
+
+      if (withSound) {
+        playChimePattern('med');
+        if (med.voiceDataUrl) {
+          setTimeout(() => playVoiceDataUrl(med.voiceDataUrl), 1150);
+        }
+      }
+      renderMeds();
+    }
+
+    function markMedTaken(medId) {
+      const med = state.meds.find(m => m.id === medId);
+      if (!med) return;
+      med.taken = true;
+      med.takenAt = toPersianDigits(formatNowHHMM());
+      med.snoozeUntilMinutes = null;
+      if (currentAlertMedId === medId) {
+        currentAlertMedId = null;
+        document.getElementById('activeAlertBanner').classList.remove('active');
+      }
+      saveState();
+      renderAll();
+      showToast(`«${med.name}» ثبت شد`);
+    }
+
+    function snoozeMed(medId) {
+      const med = state.meds.find(m => m.id === medId);
+      if (!med) return;
+      med.snoozeUntilMinutes = getNowMinutes() + 10;
+      if (currentAlertMedId === medId) {
+        currentAlertMedId = null;
+        document.getElementById('activeAlertBanner').classList.remove('active');
+      }
+      saveState();
+      renderAll();
+      showToast('۱۰ دقیقه دیگر دوباره یادآوری می‌شود');
+    }
+
+    function getLateMeds() {
+      const nowMins = getNowMinutes();
+      return state.meds.filter(med => {
+        if (med.taken) return false;
+        const targetMins = parseTimeToMinutes(med.time);
+        if (targetMins === null) return false;
+        return nowMins - targetMins > 30;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderClockAndHeader() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('liveClock').textContent = toPersianDigits(`${hh}:${mm}`);
+
+      try {
+        document.getElementById('liveDate').textContent = new Intl.DateTimeFormat('fa-IR', {
+          weekday: 'long', day: 'numeric', month: 'long'
+        }).format(now);
+      } catch (e) {
+        document.getElementById('liveDate').textContent = toPersianDigits(getTodayKey());
+      }
+
+      const hour = now.getHours();
+      let partOfDay = 'سلام';
+      if (hour < 12) partOfDay = 'صبح بخیر';
+      else if (hour < 17) partOfDay = 'ظهر بخیر';
+      else if (hour < 20) partOfDay = 'عصر بخیر';
+      else partOfDay = 'شب بخیر';
+
+      const namePart = state.elderName && state.elderName.trim() ? ` ${state.elderName.trim()}` : '';
+      document.getElementById('greetingText').textContent = `${partOfDay}${namePart}! خوش آمدید`;
+
+      const totalTasks = state.meds.length + 1;
+      const doneTasks = state.meds.filter(m => m.taken).length + (state.walk.completed ? 1 : 0);
+      const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${toPersianDigits(pct)}٪ (${toPersianDigits(doneTasks)} از ${toPersianDigits(totalTasks)})`;
+    }
+
+    function renderMeds() {
+      const container = document.getElementById('medList');
+      container.innerHTML = '';
+
+      if (state.meds.length === 0) {
+        container.innerHTML = `<p style="color: var(--muted); font-weight: 700;">هنوز دارویی ثبت نشده است. از فرم پایین داروی جدید اضافه کنید.</p>`;
+        return;
+      }
+
+      const nowMins = getNowMinutes();
+      const lateIds = new Set(getLateMeds().map(m => m.id));
+
+      state.meds.forEach(med => {
+        const targetMins = parseTimeToMinutes(med.time);
+        const isDueNow = !med.taken && targetMins !== null && nowMins >= targetMins;
+        const isLate = lateIds.has(med.id);
+
+        const card = document.createElement('div');
+        card.className = `med-card ${med.taken ? 'taken' : isDueNow ? 'due' : ''}`;
+
+        let statusBadge = `<span class="badge badge-wait">ساعت مقرر: ${toPersianDigits(med.time)}</span>`;
+        if (med.taken) {
+          statusBadge = `<span class="badge badge-done">خورده شد (ساعت ${med.takenAt || '—'})</span>`;
+        } else if (isLate) {
+          statusBadge = `<span class="badge badge-late">تأخیر بیش از ۳۰ دقیقه (مقرر: ${toPersianDigits(med.time)})</span>`;
+        } else if (isDueNow) {
+          statusBadge = `<span class="badge badge-due">نوبت مصرف رسیده است</span>`;
+        }
+
+        const voiceBadge = med.voiceDataUrl ? `<span class="voice-tag">دارای ویس اختصاصی</span>` : '';
+        const noteHtml = med.note && med.note.trim()
+          ? `<div class="med-note">توضیح: ${escapeHtml(med.note.trim())}</div>`
+          : '';
+        const initial = med.name.trim().charAt(0) || 'د';
+
+        card.innerHTML = `
+          <div class="med-top">
+            <div class="pill-icon" style="background: ${med.color || '#dbeafe'};">${initial}</div>
+            <div class="med-info">
+              <h3 class="med-name">${escapeHtml(med.name)}</h3>
+              <p class="med-meta">مقدار: ${escapeHtml(med.count)} — ${escapeHtml(med.meal)}</p>
+              ${statusBadge}
+              ${voiceBadge}
+              ${noteHtml}
+            </div>
+          </div>
+          <div class="btn-row">
+            ${med.taken
+              ? `<button type="button" class="btn-big btn-soft" data-action="undo" data-id="${med.id}">ثبت مجدد (لغو خورده شدن)</button>`
+              : `<button type="button" class="btn-big btn-success" data-action="take" data-id="${med.id}">خوردم</button>`
+            }
+            ${med.voiceDataUrl
+              ? `<button type="button" class="btn-big btn-voice" data-action="voice" data-id="${med.id}">پخش ویس دارو</button>`
+              : ''
+            }
+            <button type="button" class="btn-big btn-edit" data-action="edit" data-id="${med.id}">ویرایش توضیح و ویس</button>
+            <button type="button" class="btn-big btn-primary" data-action="ring" data-id="${med.id}">پخش زنگ یادآور</button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('button').forEach(btn => {
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        const med = state.meds.find(m => m.id === id);
+        btn.addEventListener('click', () => {
+          if (action === 'take') markMedTaken(id);
+          else if (action === 'undo' && med) {
+            med.taken = false;
+            med.takenAt = null;
+            saveState();
+            renderAll();
+            showToast('وضعیت دارو به حالت انتظار برگشت');
+          } else if (action === 'voice' && med) {
+            playVoiceDataUrl(med.voiceDataUrl);
+          } else if (action === 'edit' && med) {
+            openEditModal(med.id);
+          } else if (action === 'ring') {
+            triggerMedAlert(id, true);
+          }
+        });
+      });
+    }
+
+    function openEditModal(medId) {
+      const med = state.meds.find(m => m.id === medId);
+      if (!med) return;
+
+      editingMedId = med.id;
+      editVoiceDataUrl = med.voiceDataUrl || null;
+
+      document.getElementById('editMedNameInput').value = med.name || '';
+      document.getElementById('editMedTimeInput').value = med.time || '09:00';
+      document.getElementById('editMedCountInput').value = med.count || '۱ عدد';
+      document.getElementById('editMedMealInput').value = med.meal || 'بعد از غذا';
+      document.getElementById('editMedColorInput').value = med.color || '#dbeafe';
+      document.getElementById('editMedNoteInput').value = med.note || '';
+      document.getElementById('editVoiceFileInput').value = '';
+
+      updateEditVoiceUi();
+      document.getElementById('editMedModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      if (editMediaRecorder && editMediaRecorder.state !== 'inactive') {
+        editMediaRecorder.stop();
+      }
+      document.getElementById('editRecordVoiceBtn').disabled = false;
+      document.getElementById('editStopVoiceBtn').disabled = true;
+      document.getElementById('editMedModal').classList.remove('open');
+      editingMedId = null;
+      editVoiceDataUrl = null;
+    }
+
+    function updateEditVoiceUi() {
+      const statusEl = document.getElementById('editVoiceRecordStatus');
+      const previewBtn = document.getElementById('editPreviewVoiceBtn');
+      const clearBtn = document.getElementById('editClearVoiceBtn');
+
+      if (editVoiceDataUrl) {
+        statusEl.textContent = 'ویس اختصاصی برای این دارو موجود است.';
+        previewBtn.disabled = false;
+        clearBtn.disabled = false;
+      } else {
+        statusEl.textContent = 'هنوز ویسی برای این دارو ثبت نشده است.';
+        previewBtn.disabled = true;
+        clearBtn.disabled = true;
+      }
+    }
+
+    function renderWalk() {
+      const rem = Math.max(0, state.walk.remainingSeconds);
+      const mins = String(Math.floor(rem / 60)).padStart(2, '0');
+      const secs = String(rem % 60).padStart(2, '0');
+      document.getElementById('walkDisplay').textContent = toPersianDigits(`${mins}:${secs}`);
+
+      document.querySelectorAll('.duration-pill').forEach(p => {
+        p.classList.toggle('active', Number(p.getAttribute('data-min')) === state.walk.targetMinutes);
+      });
+
+      const statusEl = document.getElementById('walkStatusText');
+      if (state.walk.completed) {
+        const recordedMins = Math.max(1, Math.round(state.walk.elapsedSeconds / 60)) || state.walk.targetMinutes;
+        statusEl.style.color = 'var(--success)';
+        statusEl.textContent = `پیاده‌روی امروز ثبت شد (${toPersianDigits(recordedMins)} دقیقه — ساعت ${state.walk.completedAt || '—'})`;
+      } else if (state.walk.running) {
+        statusEl.style.color = 'var(--primary-dark)';
+        statusEl.textContent = 'تایمر پیاده‌روی در حال اجراست...';
+      } else {
+        statusEl.style.color = 'var(--muted)';
+        statusEl.textContent = `هدف امروز: ${toPersianDigits(state.walk.targetMinutes)} دقیقه پیاده‌روی`;
+      }
+    }
+
+    function renderFamilyReport() {
+      document.getElementById('elderNameInput').value = state.elderName || '';
+      document.getElementById('familyContactInput').value = state.familyContact || '';
+      document.getElementById('familyPhoneInput').value = state.familyPhone || '';
+
+      const lateMeds = getLateMeds();
+      const lateList = document.getElementById('lateAlertsList');
+      lateList.innerHTML = '';
+
+      if (lateMeds.length === 0) {
+        const li = document.createElement('li');
+        li.style.color = 'var(--success)';
+        li.style.fontWeight = '700';
+        li.textContent = 'در حال حاضر دارویی با تأخیر بیش از ۳۰ دقیقه وجود ندارد.';
+        lateList.appendChild(li);
+      } else {
+        lateMeds.forEach(m => {
+          const li = document.createElement('li');
+          li.className = 'late-item';
+          li.textContent = `تأخیر بیش از ۳۰ دقیقه: ${m.name} (ساعت مقرر ${toPersianDigits(m.time)})`;
+          lateList.appendChild(li);
+        });
+      }
+
+      const takenMeds = state.meds.filter(m => m.taken);
+      const pendingMeds = state.meds.filter(m => !m.taken);
+      const recordedWalkMins = Math.max(1, Math.round(state.walk.elapsedSeconds / 60)) || state.walk.targetMinutes;
+
+      const lines = [
+        `گزارش روزانه «ساعتِ سلامتی» برای ${state.elderName || 'عزیز شما'}:`,
+        state.familyContact ? `همراه: ${state.familyContact}` : null,
+        `ساعت گزارش: ${toPersianDigits(formatNowHHMM())}`,
+        `---`,
+        `داروهای مصرف‌شده (${toPersianDigits(takenMeds.length)} از ${toPersianDigits(state.meds.length)}): ${
+          takenMeds.length ? takenMeds.map(m => `${m.name} (${m.takenAt || toPersianDigits(m.time)})`).join('، ') : 'هنوز ثبت نشده'
+        }`,
+        `داروهای باقی‌مانده: ${
+          pendingMeds.length ? pendingMeds.map(m => `${m.name} (${toPersianDigits(m.time)})`).join('، ') : 'همه مصرف شده‌اند'
+        }`,
+        lateMeds.length
+          ? `هشدار تأخیر بالای ۳۰ دقیقه: ${lateMeds.map(m => `${m.name} [مقرر ${toPersianDigits(m.time)}]`).join('، ')}`
+          : `وضعیت تأخیر: بدون تأخیر بالای ۳۰ دقیقه`,
+        `پیاده‌روی روزانه: ${
+          state.walk.completed
+            ? `انجام شد (${toPersianDigits(recordedWalkMins)} دقیقه، ساعت ${state.walk.completedAt || '—'})`
+            : 'هنوز ثبت نشده است'
+        }`
+      ].filter(Boolean);
+
+      document.getElementById('familyReportText').value = lines.join('\n');
+    }
+
+    function updateDraftVoiceUi() {
+      const statusEl = document.getElementById('voiceRecordStatus');
+      const previewBtn = document.getElementById('previewVoiceBtn');
+      const clearBtn = document.getElementById('clearVoiceBtn');
+
+      if (draftVoiceDataUrl) {
+        statusEl.textContent = 'ویس اختصاصی آماده ذخیره همراه با این دارو است.';
+        previewBtn.disabled = false;
+        clearBtn.disabled = false;
+      } else {
+        statusEl.textContent = 'ویس اختصاصی برای این دارو ضبط نشده است.';
+        previewBtn.disabled = true;
+        clearBtn.disabled = true;
+      }
+    }
+
+    function renderAll() {
+      renderClockAndHeader();
+      renderMeds();
+      renderWalk();
+      renderFamilyReport();
+      updateDraftVoiceUi();
+    }
+
+    // ضبط ویس در فرم افزودن دارو
+    const recordBtn = document.getElementById('recordVoiceBtn');
+    const stopBtn = document.getElementById('stopVoiceBtn');
+
+    recordBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('مرورگر شما از ضبط مستقیم پشتیبانی نمی‌کند؛ فایل صوتی انتخاب کنید');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = event => {
+          if (event.data && event.data.size > 0) recordedChunks.push(event.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            draftVoiceDataUrl = reader.result;
+            updateDraftVoiceUi();
+            showToast('ویس با موفقیت ضبط شد');
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(track => track.stop());
+        };
+        mediaRecorder.start();
+        recordBtn.disabled = true;
+        stopBtn.disabled = false;
+        document.getElementById('voiceRecordStatus').textContent = 'در حال ضبط ویس... توضیحات خودمانی را بگویید';
+      } catch (e) {
+        showToast('اجازه دسترسی به میکروفون داده نشد');
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      recordBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    document.getElementById('previewVoiceBtn').addEventListener('click', () => {
+      playVoiceDataUrl(draftVoiceDataUrl, 'ابتدا ویسی ضبط یا انتخاب کنید');
+    });
+
+    document.getElementById('clearVoiceBtn').addEventListener('click', () => {
+      draftVoiceDataUrl = null;
+      document.getElementById('voiceFileInput').value = '';
+      updateDraftVoiceUi();
+      showToast('ویس حذف شد');
+    });
+
+    document.getElementById('voiceFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftVoiceDataUrl = reader.result;
+        updateDraftVoiceUi();
+        showToast('فایل صوتی آماده شد');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // رویدادهای مودال ویرایش دارو
+    document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+    document.getElementById('editMedModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeEditModal();
+    });
+
+    const editRecordBtn = document.getElementById('editRecordVoiceBtn');
+    const editStopBtn = document.getElementById('editStopVoiceBtn');
+
+    editRecordBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('مرورگر شما از ضبط مستقیم پشتیبانی نمی‌کند؛ فایل صوتی انتخاب کنید');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        editRecordedChunks = [];
+        editMediaRecorder = new MediaRecorder(stream);
+        editMediaRecorder.ondataavailable = event => {
+          if (event.data && event.data.size > 0) editRecordedChunks.push(event.data);
+        };
+        editMediaRecorder.onstop = () => {
+          const blob = new Blob(editRecordedChunks, { type: editMediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            editVoiceDataUrl = reader.result;
+            updateEditVoiceUi();
+            showToast('ویس جدید ضبط شد؛ برای ثبت نهایی «ذخیره تغییرات» را بزنید');
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(track => track.stop());
+        };
+        editMediaRecorder.start();
+        editRecordBtn.disabled = true;
+        editStopBtn.disabled = false;
+        document.getElementById('editVoiceRecordStatus').textContent = 'در حال ضبط ویس جدید...';
+      } catch (e) {
+        showToast('اجازه دسترسی به میکروفون داده نشد');
+      }
+    });
+
+    editStopBtn.addEventListener('click', () => {
+      if (editMediaRecorder && editMediaRecorder.state !== 'inactive') editMediaRecorder.stop();
+      editRecordBtn.disabled = false;
+      editStopBtn.disabled = true;
+    });
+
+    document.getElementById('editPreviewVoiceBtn').addEventListener('click', () => {
+      playVoiceDataUrl(editVoiceDataUrl, 'ویسی برای پخش موجود نیست');
+    });
+
+    document.getElementById('editClearVoiceBtn').addEventListener('click', () => {
+      editVoiceDataUrl = null;
+      document.getElementById('editVoiceFileInput').value = '';
+      updateEditVoiceUi();
+      showToast('ویس حذف شد؛ برای اعمال نهایی «ذخیره تغییرات» را بزنید');
+    });
+
+    document.getElementById('editVoiceFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        editVoiceDataUrl = reader.result;
+        updateEditVoiceUi();
+        showToast('فایل صوتی جدید آماده شد');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('editMedForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const med = state.meds.find(m => m.id === editingMedId);
+      if (!med) return;
+
+      med.name = document.getElementById('editMedNameInput').value.trim();
+      med.time = document.getElementById('editMedTimeInput').value;
+      med.count = document.getElementById('editMedCountInput').value;
+      med.meal = document.getElementById('editMedMealInput').value;
+      med.color = document.getElementById('editMedColorInput').value;
+      med.note = document.getElementById('editMedNoteInput').value.trim();
+      med.voiceDataUrl = editVoiceDataUrl;
+
+      saveState();
+      renderAll();
+      closeEditModal();
+      showToast(`تغییرات «${med.name}» ذخیره شد`);
+    });
+
+    document.getElementById('deleteMedBtn').addEventListener('click', () => {
+      if (!editingMedId) return;
+      const target = state.meds.find(m => m.id === editingMedId);
+      state.meds = state.meds.filter(m => m.id !== editingMedId);
+      if (currentAlertMedId === editingMedId) {
+        currentAlertMedId = null;
+        document.getElementById('activeAlertBanner').classList.remove('active');
+      }
+      saveState();
+      renderAll();
+      closeEditModal();
+      showToast(target ? `«${target.name}» حذف شد` : 'دارو حذف شد');
+    });
+
+    // رویدادهای بنر هشدار
+    document.getElementById('alertConfirmBtn').addEventListener('click', () => {
+      if (currentAlertMedId) markMedTaken(currentAlertMedId);
+    });
+    document.getElementById('alertVoiceBtn').addEventListener('click', () => {
+      const med = state.meds.find(m => m.id === currentAlertMedId);
+      if (med && med.voiceDataUrl) playVoiceDataUrl(med.voiceDataUrl);
+    });
+    document.getElementById('alertSnoozeBtn').addEventListener('click', () => {
+      if (currentAlertMedId) snoozeMed(currentAlertMedId);
+    });
+    document.getElementById('alertSoundBtn').addEventListener('click', () => {
+      playChimePattern('med');
+    });
+
+    // تایمر پیاده‌روی
+    document.querySelectorAll('.duration-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const min = Number(pill.getAttribute('data-min'));
+        state.walk.targetMinutes = min;
+        state.walk.remainingSeconds = min * 60;
+        state.walk.elapsedSeconds = 0;
+        state.walk.running = false;
+        state.walk.completed = false;
+        state.walk.completedAt = null;
+        saveState();
+        renderWalk();
+        renderClockAndHeader();
+        renderFamilyReport();
+      });
+    });
+
+    document.getElementById('walkStartBtn').addEventListener('click', () => {
+      if (state.walk.remainingSeconds <= 0) state.walk.remainingSeconds = state.walk.targetMinutes * 60;
+      state.walk.running = true;
+      saveState();
+      renderWalk();
+      playChimePattern('walk');
+      showToast('پیاده‌روی شروع شد');
+    });
+
+    document.getElementById('walkPauseBtn').addEventListener('click', () => {
+      state.walk.running = false;
+      saveState();
+      renderWalk();
+      showToast('تایمر متوقف شد');
+    });
+
+    document.getElementById('walkCompleteBtn').addEventListener('click', () => {
+      state.walk.running = false;
+      state.walk.completed = true;
+      state.walk.completedAt = toPersianDigits(formatNowHHMM());
+      if (state.walk.elapsedSeconds === 0) state.walk.elapsedSeconds = state.walk.targetMinutes * 60;
+      saveState();
+      renderAll();
+      showToast('پیاده‌روی امروز با موفقیت ثبت شد');
+    });
+
+    document.getElementById('walkSoundBtn').addEventListener('click', () => {
+      playChimePattern('walk');
+      showToast('یادآور پیاده‌روی پخش شد');
+    });
+
+    setInterval(() => {
+      if (state.walk.running) {
+        state.walk.elapsedSeconds += 1;
+        if (state.walk.remainingSeconds > 0) state.walk.remainingSeconds -= 1;
+        if (state.walk.remainingSeconds === 0) {
+          state.walk.running = false;
+          state.walk.completed = true;
+          state.walk.completedAt = toPersianDigits(formatNowHHMM());
+          playChimePattern('walk');
+          renderClockAndHeader();
+          renderFamilyReport();
+          showToast('مدت پیاده‌روی کامل شد و ثبت گردید');
+        }
+        renderWalk();
+      }
+    }, 1000);
+
+    // فرم افزودن دارو
+    document.getElementById('addMedForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('medNameInput').value.trim();
+      const time = document.getElementById('medTimeInput').value;
+      const count = document.getElementById('medCountInput').value;
+      const meal = document.getElementById('medMealInput').value;
+      const color = document.getElementById('medColorInput').value;
+      const note = document.getElementById('medNoteInput').value.trim();
+      if (!name || !time) return;
+
+      state.meds.push({
+        id: `med-${Date.now()}`,
+        name,
+        time,
+        count,
+        meal,
+        color,
+        note,
+        voiceDataUrl: draftVoiceDataUrl,
+        taken: false,
+        takenAt: null,
+        snoozeUntilMinutes: null,
+        lastAlertDateKey: null
+      });
+
+      draftVoiceDataUrl = null;
+      document.getElementById('medNameInput').value = '';
+      document.getElementById('medNoteInput').value = '';
+      document.getElementById('voiceFileInput').value = '';
+
+      saveState();
+      renderAll();
+      showToast(`داروی «${name}» ذخیره شد`);
+    });
+
+    // مشخصات خانواده و بازنشانی
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      state.elderName = document.getElementById('elderNameInput').value.trim();
+      state.familyContact = document.getElementById('familyContactInput').value.trim();
+      state.familyPhone = document.getElementById('familyPhoneInput').value.trim();
+      saveState();
+      renderAll();
+      showToast('مشخصات ذخیره شد');
+    });
+
+    document.getElementById('familyCallBtn').addEventListener('click', () => triggerFamilyAction('call'));
+    document.getElementById('familyWhatsappBtn').addEventListener('click', () => triggerFamilyAction('whatsapp'));
+    document.getElementById('familyTelegramBtn').addEventListener('click', () => triggerFamilyAction('telegram'));
+    document.getElementById('familySmsBtn').addEventListener('click', () => triggerFamilyAction('sms'));
+
+    document.getElementById('alertCallFamilyBtn').addEventListener('click', () => {
+      const med = state.meds.find(m => m.id === currentAlertMedId) || null;
+      triggerFamilyAction('call', med);
+    });
+    document.getElementById('alertWhatsappBtn').addEventListener('click', () => {
+      const med = state.meds.find(m => m.id === currentAlertMedId) || null;
+      triggerFamilyAction('whatsapp', med);
+    });
+    document.getElementById('alertTelegramBtn').addEventListener('click', () => {
+      const med = state.meds.find(m => m.id === currentAlertMedId) || null;
+      triggerFamilyAction('telegram', med);
+    });
+    document.getElementById('alertSmsBtn').addEventListener('click', () => {
+      const med = state.meds.find(m => m.id === currentAlertMedId) || null;
+      triggerFamilyAction('sms', med);
+    });
+
+    document.getElementById('copyReportBtn').addEventListener('click', () => {
+      const textarea = document.getElementById('familyReportText');
+      textarea.select();
+      try { navigator.clipboard?.writeText(textarea.value); } catch (e) {}
+      try { document.execCommand('copy'); } catch (e) {}
+      showToast('متن گزارش کپی شد');
+    });
+
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      state = structuredCloneSafe(defaultState);
+      state.dateKey = getTodayKey();
+      saveState();
+      renderAll();
+      showToast('داده‌های آزمایشی پاک و بازنشانی شدند');
+    });
+
+    setInterval(() => {
+      const today = getTodayKey();
+      if (state.dateKey !== today) {
+        state = loadState();
+        renderAll();
+      } else {
+        checkScheduledAlerts();
+        renderClockAndHeader();
+        renderMeds();
+        renderFamilyReport();
+      }
+    }, 15000);
+
+    renderAll();
+    checkScheduledAlerts();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
