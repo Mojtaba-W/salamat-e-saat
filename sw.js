@@ -1,7 +1,7 @@
 const CACHE_NAME = 'salamat-e-saat-v2';
 const ASSETS_TO_CACHE = [
   './',
-  './salamat-e-saat.html',
+  './index.html',
   './manifest.json'
 ];
 
@@ -24,7 +24,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   event.respondWith(
     caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).catch(() => caches.match('./salamat-e-saat.html'));
+      return cached || fetch(event.request).catch(() => caches.match('./index.html'));
     })
   );
 });
